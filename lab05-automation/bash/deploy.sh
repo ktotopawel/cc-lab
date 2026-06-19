@@ -40,11 +40,12 @@ sed -i "s/<PUBLIC_IP>/$VM_IP/g" inventory.ini
 
 echo "=== 7. Uruchomienie kontenera Flask przez Ansible ==="
 export ANSIBLE_HOST_KEY_CHECKING=False
-ansible-playbook -i inventory.ini playbook-flask-container.yml --private-key="$HOME/.ssh/id_rsa_student"
+ansible-playbook -i inventory.ini playbook-flask-container.yml --private-key="$HOME/.ssh/id_rsa"
+
+echo "=== 8. Uruchomienie Apache przez Ansible ==="
+ansible-playbook -i inventory.ini playbook-apache-task.yml --private-key="$HOME/.ssh/id_rsa"
 
 echo
 echo "=== Gotowe ==="
 echo "Flask container: http://$VM_IP:5000"
 echo "Apache task:     http://$VM_IP"
-echo
-echo "Apache nie jest konfigurowany automatycznie. To pozostaje zadaniem studenckim."

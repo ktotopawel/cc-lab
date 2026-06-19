@@ -30,14 +30,18 @@ SSH_PRIVATE_KEY = Path.home() / ".ssh" / "id_rsa"
 SSH_PUBLIC_KEY = Path.home() / ".ssh" / "id_rsa.pub"
 
 
-def run(command: list[str], cwd: Path | None = None, env: dict[str, str] | None = None) -> None:
+def run(
+    command: list[str], cwd: Path | None = None, env: dict[str, str] | None = None
+) -> None:
     print(f"\n$ {' '.join(command)}")
     subprocess.run(command, cwd=cwd, env=env, check=True)
 
 
 def capture(command: list[str], cwd: Path | None = None) -> str:
     print(f"\n$ {' '.join(command)}")
-    result = subprocess.run(command, cwd=cwd, check=True, text=True, stdout=subprocess.PIPE)
+    result = subprocess.run(
+        command, cwd=cwd, check=True, text=True, stdout=subprocess.PIPE
+    )
     return result.stdout.strip()
 
 
@@ -53,7 +57,12 @@ def check_required_tools() -> None:
 
 def ensure_azure_login() -> None:
     try:
-        subprocess.run(["az", "account", "show"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True)
+        subprocess.run(
+            ["az", "account", "show"],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            check=True,
+        )
         print("Azure CLI: aktywne logowanie wykryte.")
     except subprocess.CalledProcessError:
         run(["az", "login"])
@@ -100,11 +109,27 @@ def prepare_inventory(vm_ip: str) -> None:
 def run_ansible_flask_container() -> None:
     env = os.environ.copy()
     env["ANSIBLE_HOST_KEY_CHECKING"] = "False"
-    run(["ansible-playbook", "-i", str(INVENTORY_FILE), "playbook-flask-container.yml"], cwd=ANSIBLE_DIR, env=env)
+    run(
+        ["ansible-playbook", "-i", str(INVENTORY_FILE), "playbook-flask-container.yml"],
+        cwd=ANSIBLE_DIR,
+        env=env,
+    )
+
+
+def run_ansible_apache() -> None:
+    env = os.environ.copy()
+    env["ANSIBLE_HOST_KEY_CHECKING"] = "False"
+    run(
+        ["ansible-playbook", "-i", str(INVENTORY_FILE), "playbook-apache-task.yml"],
+        cwd=ANSIBLE_DIR,
+        env=env,
+    )
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Deploy Azure VM and Flask container demo.")
+    parser = argparse.ArgumentParser(
+        description="Deploy Azure VM and Flask container demo."
+    )
     parser.add_argument("--no-auto-approve", action="store_true")
     parser.add_argument("--skip-ansible", action="store_true")
     args = parser.parse_args()
@@ -122,6 +147,7 @@ def main() -> int:
 
         if not args.skip_ansible:
             run_ansible_flask_container()
+            run_ansible_apache()
 
         print("\n=== Gotowe ===")
         print(f"Flask container: http://{vm_ip}:5000")
